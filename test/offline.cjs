@@ -1,0 +1,27 @@
+const {chromium}=require('playwright-core'),path=require('path'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--enable-unsafe-swiftshader']})
+ try{
+ let page=await browser.newPage({viewport:{width:1280,height:720},offline:true})
+ const errors=[],connections=[]
+ page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))connections.push(r.url())})
+ await page.goto(pathToFileURL(path.resolve('断云台·伏虎.html')).href)
+ await page.waitForFunction(()=>window.ready)
+ await page.keyboard.press('m')
+ await page.keyboard.down('w')
+ await page.waitForFunction(()=>document.querySelector('#prompt').hidden)
+ await page.keyboard.up('w')
+ await page.keyboard.press('e')
+ await page.waitForFunction(()=>document.querySelector('#spell').textContent!=='定')
+ await page.mouse.move(569,402);await page.mouse.down()
+ await page.waitForFunction(()=>document.querySelector('#bossHP').style.transform!=='scaleX(1)',null,{timeout:20000})
+ await page.mouse.up()
+ await page.keyboard.press('Escape')
+ await page.waitForFunction(()=>!document.querySelector('#panel').hidden)
+ await page.locator('#restart').click()
+ await page.waitForFunction(()=>!document.querySelector('#prompt').hidden)
+ await page.screenshot({path:'test/offline.jpg',quality:94})
+ console.log('offline smoke: network requests',connections,'errors',errors)
+ assert.equal(errors.length+connections.length,0)
+ }finally{await browser.close()}
+})()

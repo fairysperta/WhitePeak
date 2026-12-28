@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>断云台 · 伏虎</title>
+<style>
+@font-face{font-family:Brush;src:url(FONT_LINK) format('truetype');font-display:swap}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#130f11;color:#fff4d7;overflow:hidden;font-family:KaiTi,STKaiti,serif;--g:#efca83;--iv:#fff3d9;--unit:min(1vw,1.8vh);font-size:calc(1.33*var(--unit));text-shadow:0 .09em .19em #130704}
+[hidden]{display:none!important}button{cursor:pointer;color:inherit;font:inherit;text-shadow:inherit;background:none;border:0;padding:0}
+button:focus-visible{outline:2px solid #ffcd6b;outline-offset:4px}
+#game,#rim,#hurt,#ui,#fx,#panel,#loading{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#game{filter:contrast(1.075) saturate(1.08)}
+#rim{background:linear-gradient(180deg,#120605b8,transparent 19%,transparent 70%,#0d0704cc),radial-gradient(ellipse at 50% 43%,transparent 46%,#16060722 72%,#0d071153)}
+#hurt{background:radial-gradient(ellipse at center,transparent 42%,#c21407b0);opacity:0}
+#ui{z-index:2}button,#stick,#panel,#loading{pointer-events:auto}
+#location{display:flex;align-items:start;position:absolute;left:3%;top:5%;gap:.25em}
+#location b{font:2.19em/1.08 Brush,KaiTi;writing-mode:vertical-rl;letter-spacing:.12em;color:var(--iv)}
+#location i,.seal{font:1em/1.06 Brush,KaiTi;display:inline-block;padding:.18em .08em;border:1px solid #ffcca2;background:#a82213;box-shadow:0 0 0 2px #9e2415;writing-mode:vertical-rl;transform:rotate(-4deg);color:#ffebc6}
+#location i{margin-top:.29em;font-size:.88em}
+#boss{position:absolute;top:3.145%;left:50%;width:41%;transform:translateX(-50%);text-align:center}
+#bossName{font:2.24em/1.12 Brush,KaiTi;letter-spacing:.125em;text-indent:.125em;text-shadow:0 .07em .04em #1b1009,0 0 .38em #27120b}
+#bossName small{font-size:.53em;color:#ffe3a2;vertical-align:.19em}
+.track{position:relative;background:linear-gradient(#23160fa1,#170e0af2);height:.68em;box-shadow:0 1px 3px #100709,0 0 0 1px #433125,inset 0 0 0 1px #ebce94;padding:2px;transform:skew(-12deg)}
+.track div,.track b{height:100%;display:block;transform-origin:left;box-shadow:inset 0 1px 2px #ffedad70}
+.track b{position:absolute;inset:2px;background:#f5c985;transition:transform .47s ease-out;height:auto}
+#boss .track{margin-top:.42em;transform:none;height:.74em}
+#bossHP,#hp{background:linear-gradient(to top,#a41c13,#e74029 68%,#f6855d)}
+#bossHP{background:linear-gradient(0deg,#7b120d,#bd2313 51%,#f36a3e);clip-path:polygon(0 50%,1% 0,99% 0,100% 50%,99% 100%,1% 100%)}
+.edge{position:absolute;width:3.23em;height:2.41em;right:-2.59em;top:50%;transform:translateY(-50%);overflow:visible;filter:drop-shadow(0 2px 1px #3d1a12)}
+.edge.left{left:-2.59em;transform:translateY(-50%) scaleX(-1)}
+#poise{width:74%;height:.211em;min-height:2px;background:#221910ab;box-shadow:0 0 2px #221310;margin:.31em auto;transform:skew(-36deg)}
+#poise div{background:#ffcc5b;height:100%;box-shadow:0 0 .46em #f2961c}
+#tools{position:absolute;right:2.65%;top:4.5%;display:flex;gap:.64em}
+#tools button{width:2.07em;height:2.07em;display:grid;place-items:center;border:1px solid #f0d9b177;border-radius:50%;background:#160e0a66;box-shadow:0 2px 7px #0d080734;transition:background .2s}
+#tools button:hover{background:#8f3f1caa;border-color:#edc384}
+#tools svg{width:1.13em;height:1.13em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#hero{position:absolute;bottom:5.8%;left:3.15%;display:flex;align-items:center;gap:.69em}
+#bottle{position:relative;width:3.95em;height:4.92em;display:grid;place-items:center}
+#bottle svg{height:4.08em;filter:drop-shadow(0 1px 4px #200b00)}
+#bottle span{position:absolute;font:bold 1.15em Georgia;bottom:.16em;right:.04em}
+kbd{display:inline-block;border-radius:.24em;background:#171311b5;box-shadow:0 2px 2px #0c070691;border:1px solid #ead5ad8c;color:#fff3d5;font:500 .8em/1.39 Georgia,KaiTi;min-width:1.69em;padding:0 .29em;text-align:center}
+#bottle kbd{position:absolute;top:-.96em;left:0}
+#hero .bars{width:17.3em}#hero .track{height:.86em}
+#hero .track.stam{margin-top:.38em;width:84%;height:.54em}
+#stam{background:linear-gradient(#a6e4d3,#42af98)}
+#focus{margin:.83em 0 0 .16em;display:flex;gap:.64em;align-items:center}
+#focus i{display:block;width:.75em;height:.75em;border:1px solid #efc578;transform:rotate(45deg);background:#211916;box-shadow:0 1px 5px #140f07,inset 0 0 0 2px #392416}
+#focus i.full{background:#ffea92;box-shadow:0 0 .64em #ff8b14,inset 0 0 0 2px #b65a0c}
+#focus span{color:#ffe4b3;font-size:.84em;letter-spacing:.126em}
+#actions{display:flex;gap:1.05em;position:absolute;right:3.44%;bottom:4.66%;align-items:end}
+.ability{position:relative;display:flex;align-items:center;flex-direction:column;gap:.55em}
+.ability b{font:1.94em/1 Brush,KaiTi;display:grid;place-items:center;width:1.61em;height:1.61em;position:relative;color:#ffefd0}
+.ability b:before,.ability b:after{content:'';position:absolute;inset:.14em;border:1px solid #e7c07c;transform:rotate(45deg);z-index:-1;background:linear-gradient(135deg,#36281ea6,#0b0b0cf7);box-shadow:0 2px 3px #261408aa}
+.ability b:after{inset:.25em;border:1px solid #b9a06c70;background:none;box-shadow:none}
+.ability[data-action=bind] b:before{background:#7b2713db}
+.ability.active b:before,.ability:hover b:before,.ability.focus b:before{background:#af5805;box-shadow:0 0 .55em #ffb92c}
+.ability.faded b,#bottle.faded{filter:grayscale(1);opacity:.62}
+.ability span{font-size:.87em;white-space:nowrap}
+.ability kbd{margin-right:.3em;font-size:.88em}
+#prompt,#note,#warn{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#prompt{bottom:5.6%;text-shadow:0 2px 3px #080609,0 0 .52em #271913}
+#prompt div{display:flex;justify-content:center;align-items:center;gap:.6em;font:1.77em/1.55 Brush,KaiTi;letter-spacing:.117em;animation:pulse 2.7s infinite}
+#prompt div:before,#prompt div:after,.choice:before,.choice:after{content:"";width:2.36em;height:7px;background:linear-gradient(90deg,transparent,#ffcd72);clip-path:polygon(0 44%,85% 43%,92% 0,100% 50%,92% 100%,85% 57%,0 55%)}
+#prompt div:after,.choice:after{transform:rotate(180deg)}
+#prompt small{font-size:.92em;letter-spacing:.08em;color:#fff0d5}
+@keyframes pulse{50%{color:#ffdc95;text-shadow:0 0 .42em #fa903c,0 1px 3px #201008}}
+#note{bottom:18%;font:1.78em Brush,KaiTi;color:#ffdb81;letter-spacing:.126em;text-shadow:0 0 .21em #100400,0 0 .5em #692d01}
+#warn{top:14.6%;font:1.55em Brush,KaiTi;color:#ffebad;letter-spacing:.14em;text-shadow:0 0 .14em #8f1506,0 1px .33em #180a00}
+#panel,#loading{background:radial-gradient(ellipse at center,#120c08a8,#0c0a0aef);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;text-align:center;z-index:5;flex-direction:column}
+#loading{background:#161311;font:2.3em Brush,KaiTi;letter-spacing:.2em}
+#panel h1{font:4.52em/1.15 Brush,KaiTi;letter-spacing:.166em;text-indent:.166em;margin:.28em 0;color:#ffe2a4}
+#panel h1 .seal{font-size:.216em;letter-spacing:0;text-indent:0;vertical-align:middle}
+#panel p{margin:0 auto 1.4em;color:#ffdba4;font-size:1.13em}
+.help{display:grid;text-align:left;grid-template-columns:auto auto;align-items:center;gap:.74em 1.55em;border-block:1px solid #d6b27961;padding:1.22em .56em;margin-bottom:1.38em}
+.help div{color:#ffe1a6}
+.help span{color:#eee5d6}.help{max-width:89vw}.help div{white-space:nowrap}
+.choice{display:flex;align-items:center;justify-content:center;gap:.57em;margin:.16em auto .53em;font:1.87em Brush,KaiTi;letter-spacing:.118em}
+.choice:hover,#restart:hover{color:#ffca6b}
+#restart{font-size:1.07em;letter-spacing:.18em}
+#stick,.touchText{display:none}
+@media (pointer:coarse){
+ #stick{display:block;position:absolute;bottom:7%;left:6%;border-radius:50%;width:7.3em;aspect-ratio:1;border:1px solid #ffecd383;background:#21180e44}
+ #stick:after{content:"";position:absolute;inset:29%;border-radius:50%;background:#fff1ce66;border:1px solid #ffeed799;transform:translate(var(--x,0),var(--y,0))}
+ #hero{top:5%;bottom:auto;left:2%;font-size:.78em}
+ #hero .bars{width:14.2em}
+ .touchText{display:inline}.keys,#location,kbd{display:none}
+ #actions{font-size:1.28em;display:grid;grid-template-columns:1fr 1fr;gap:.52em 1.2em}
+ .ability{gap:.34em}#tools{font-size:1.18em}
+}
+@media(max-aspect-ratio:1/1){
+ body{--unit:1.48vw}#location{display:none}#boss{top:11%;width:66%}
+ #warn{top:19%}#hero{top:4.3%;bottom:auto;font-size:.84em}
+ #prompt{bottom:21%}#actions{bottom:6%}#note{bottom:30%}
+}
+@media(prefers-reduced-motion:reduce){#prompt div{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas><div id="rim"></div><div id="hurt"></div><canvas id="fx"></canvas>
+<svg style="position:absolute;width:0;height:0"><defs>
+<g id="flourish" fill="none" stroke="#ebcb90" stroke-width="1.35">
+<path d="M0 22 L18 21 L29 15 Q37 13 36 8 Q34 4 31 7 Q30 9 33 9 M0 28 L18 29 L32 38 Q38 41 42 35 Q45 31 41 30 Q38 30 39 33 M22 25 L47 25 L61 22 L52 26 L26 28"/>
+<path d="M19 25 L26 18 L32 25 L26 32Z" fill="#662613"/><path d="M23 25 L26 22 L29 25 L26 28Z" fill="#fff4be"/>
+</g></defs></svg>
+<div id="ui">
+<div id="location"><i>试炼</i><b>断云台</b></div>
+<div id="boss"><div id="bossName">白虎<small> · </small>啸岳君</div>
+<div class="track"><b id="bossTrail"></b><div id="bossHP"></div>
+<svg class="edge left" viewBox="0 0 62 50"><use href="#flourish"/></svg>
+<svg class="edge" viewBox="0 0 62 50"><use href="#flourish"/></svg></div>
+<div id="poise"><div id="guard"></div></div></div>
+<div id="tools">
+<button id="sound" title="音效与配乐 M" aria-label="声音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z" fill="currentColor"/><path id="waves" d="M16 8q4 4 0 8 M19 5q7 7 0 14"/></svg></button>
+<button id="full" title="全屏 F" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+<button id="pause" title="暂停与招式说明 Esc" aria-label="暂停"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.3"/></svg></button>
+</div>
+<div id="hero">
+<button id="bottle" data-action="drink" title="饮药恢复气血 Q"><kbd>Q</kbd>
+<svg viewBox="0 0 64 82"><defs><linearGradient id="bottleColor" x2=".8" y2="1"><stop stop-color="#ffe8aa"/><stop offset=".48" stop-color="#d4a24c"/><stop offset="1" stop-color="#804322"/></linearGradient></defs>
+<g transform="rotate(16 32 41)" stroke="#ffe5ad" stroke-width="1.5">
+<path d="M28 4h8v10q21 10 7 25C69 58 52 78 32 78S-5 58 21 39Q7 24 28 14Z" fill="url(#bottleColor)"/>
+<path d="M25 6h14v6H25Z M19 36q13 3 26 0v6q-13 3-26 0Z" fill="#96261e"/>
+<path d="M23 63q4 6 10 6m-8-43q0-4 5-6M45 40q16 0 10-11T44 40q12 7 15 17" fill="none" stroke-width="2"/></g></svg><span id="uses">3</span>
+</button>
+<div class="bars"><div class="track"><b id="trail"></b><div id="hp"></div></div><div class="track stam"><div id="stam"></div></div><div id="focus"><i></i><i></i><i></i><span>棍势</span></div></div></div>
+<div id="actions">
+<button class="ability" data-action="light" title="轻棍 · 鼠标左键 / J"><b>击</b><span><kbd>J</kbd>轻棍</span></button>
+<button class="ability" data-action="heavy" title="重棍 · 鼠标右键 / K"><b>破</b><span><kbd>K</kbd>重棍</span></button>
+<button class="ability" data-action="roll" title="A / D 加空格侧闪，前后翻滚"><b>闪</b><span><kbd>空格</kbd>闪避</span></button>
+<button class="ability" data-action="bind" title="定身术 · E"><b id="spell">定</b><span><kbd>E</kbd>定身</span></button>
+</div>
+<div id="prompt"><div>按任意键迎战</div><small class="keys">W A S D 移动　·　A / D + 空格侧闪</small><small class="touchText">左右推摇杆并点闪避可侧闪</small></div>
+<div id="warn"></div><div id="note"></div><div id="stick"></div>
+</div>
+<div id="panel" hidden>
+<h1 id="heading"></h1>
+<p id="summary"></p>
+<div class="help" id="help">
+<div>移动　W A S D</div><span>自动面向白虎，左右移动可绕到侧面。</span>
+<div>轻棍　J 或左键</div><span>连按或按住打出三连击，命中积攒棍势。</span>
+<div>重棍　K 或右键</div><span>消耗棍势，三层可打断蓄力。金条满时白虎会破防。</span>
+<div>闪避　空格</div><span>按住 A 或 D 侧闪，前后翻滚。侧闪收势时可接棍。</span>
+<div>妙闪</div><span>金圈逼近红圈时闪避，留下金色残影，回气并获得棍势。</span>
+<div>定身　E</div><span>定住白虎约两秒半，趁机连击或撤退。</span>
+<div>饮药　Q</div><span>每战可用三次。红条为气血，青条为气力。</span>
+</div>
+<button class="choice" id="resume">继续迎战</button>
+<button id="restart">重新挑战</button>
+</div>
+<div id="loading">断云台　·　入境中</div>
+<!--GAME-->
+</body></html>

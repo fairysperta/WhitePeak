@@ -1,0 +1,6 @@
+node_modules/
+*.log
+/test/*.jpg
+/实机画面.jpg
+/断云台·伏虎.html
+.env*
